@@ -15,3 +15,6 @@ spotlightguard-report.md
 spotlightguard-report.json
 report.md
 report.json
+*.pdf
+drafts/
+

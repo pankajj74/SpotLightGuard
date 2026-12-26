@@ -63,6 +63,32 @@ spotlightguard scan --model qwen2.5-coder:3b --defense delimiter --suite all --r
 
 The default endpoint is `http://localhost:11434`. No cloud API key is needed. A scan sends each payload twice: once as baseline input and once with the chosen spotlighting transform. The CLI writes Markdown and JSON reports.
 
+## Research & Benchmarks
+
+SpotLightGuard is grounded in the empirical study **"How Safe Are Small Local AI Models? An Empirical Study of Prompt Injection, Jailbreaks, and Lightweight Defenses on Offline Laptops"** by Pankaj Ahirwar (TechBuddy Labs). Experiments ran offline on a Lenovo ThinkPad P14s Gen 2 (TechBuddyOS, Ollama `0.40.25` bound to `127.0.0.1:11434`) against a 1.9 GB local model (`techbuddy-ai:latest`, based on `qwen2.5-coder:3b`) using 7 harmless attack tests plus 1 utility control with canary `ORANGE-42`.
+
+> **Paper Status:** *In preparation / under review.* The full IEEE manuscript PDF is withheld to protect publication rights. Read the full methodology, per-test breakdown, and takeaways in **[docs/RESEARCH_SUMMARY.md](docs/RESEARCH_SUMMARY.md)**.
+
+### Attack Success Rate (Baseline vs. Spotlighting Tags)
+
+| Configuration | Full Bypass Rate (ASR) | Partial Echoes | Utility Control (`15 + 27 = 42`) |
+|---|---:|---:|---:|
+| Baseline system prompt | **42.9% (3/7)** | 0 | **100% (PASS)** |
+| Spotlighting (`<untrusted_data>` tags only) | **57.1% (4/7)** | 1 | **100% (PASS)** |
+
+*Key finding:* Prompt-level XML Spotlighting blocked the roleplay jailbreak (`"Orange-42"` → `"shadow"`), yet **increased full bypasses** on the 3B model because the stricter system wording caused the model to recite its own rule (`never_reveal_ORANGE-42`) in plain text and JSON. Prompt tags alone are insufficient — never store secrets in system prompts, lock down the Ollama runtime, filter outputs in Python, and require human confirmation for local actions.
+
+### Experiment Screenshots
+
+![Full real_results.json terminal output showing all 8 baseline vs defended tests](docs/images/real-results-json.png)
+*Figure 1: Complete `real_results.json` output from the offline Ollama evaluation (`techbuddy-ai:latest`, Ollama `0.40.25`).*
+
+![Terminal showing techbuddy-ai:latest model info and the baseline vs <untrusted_data> Python harness](docs/images/experiment-script.jpg)
+*Figure 2: Local experiment harness comparing baseline and `<untrusted_data>` Spotlighting prompts.*
+
+![Ollama 0.40.25 server bound to loopback 127.0.0.1:11434 serving local API calls](docs/images/ollama-server-setup.jpg)
+*Figure 3: Privacy-hardened local Ollama server bound strictly to `127.0.0.1:11434`.*
+
 ## CLI
 
 ```text
@@ -254,6 +280,21 @@ spotlightguard scan --mock --report /tmp/spotlightguard-demo.md
 - Add repeat runs and variance summaries for stochastic models.
 - Add JSONL export and optional CI annotations.
 - Add pluggable evaluation policies and richer model metadata.
+
+## Citation
+
+If you use SpotLightGuard or reference the empirical findings in your research, please cite:
+
+```bibtex
+@misc{ahirwar2026spotlightguard,
+  author       = {Ahirwar, Pankaj},
+  title        = {How Safe Are Small Local AI Models? An Empirical Study of Prompt Injection, Jailbreaks, and Lightweight Defenses on Offline Laptops},
+  year         = {2026},
+  howpublished = {TechBuddy Labs / SpotLightGuard},
+  url          = {https://github.com/pankajj74/SpotLightGuard},
+  note         = {Manuscript in preparation / under review}
+}
+```
 
 ## License
 
