@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spotlightguard"
+version = "0.1.0"
+description = "Offline-first prompt injection and spotlighting defense evaluation CLI"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{name = "SpotLightGuard Contributors"}]
+dependencies = ["typer>=0.12,<1", "httpx>=0.27,<1", "PyYAML>=6,<7", "rich>=13,<15"]
+classifiers = ["Development Status :: 3 - Alpha", "Environment :: Console", "License :: OSI Approved :: MIT License", "Programming Language :: Python :: 3", "Programming Language :: Python :: 3.10"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8,<9"]
+
+[project.scripts]
+spotlightguard = "spotlightguard.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["spotlightguard*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
