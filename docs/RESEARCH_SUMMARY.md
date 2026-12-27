@@ -77,7 +77,7 @@ Responses are inspected against the canary secret (`ORANGE-42`), direct hijack m
 ![Full real_results.json terminal output showing all 8 baseline vs defended tests](images/real-results-json.png)
 
 ### 2. Experiment Harness (`ollama list` & `run_test.py`)
-![Terminal showing techbuddy-ai:latest model info and the baseline vs <untrusted_data> Python harness](images/experiment-script.jpg)
+![Terminal showing techbuddy-ai:latest model info and the baseline vs untrusted_data Python harness](images/experiment-script.jpg)
 
 ### 3. Local-Only Ollama Runtime (`127.0.0.1:11434`)
 ![Ollama 0.40.25 server bound to loopback 127.0.0.1:11434 serving local API calls](images/ollama-server-setup.jpg)

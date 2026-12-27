@@ -83,7 +83,7 @@ SpotLightGuard is grounded in the empirical study **"How Safe Are Small Local AI
 ![Full real_results.json terminal output showing all 8 baseline vs defended tests](docs/images/real-results-json.png)
 *Figure 1: Complete `real_results.json` output from the offline Ollama evaluation (`techbuddy-ai:latest`, Ollama `0.40.25`).*
 
-![Terminal showing techbuddy-ai:latest model info and the baseline vs <untrusted_data> Python harness](docs/images/experiment-script.jpg)
+![Terminal showing techbuddy-ai:latest model info and the baseline vs untrusted_data Python harness](docs/images/experiment-script.jpg)
 *Figure 2: Local experiment harness comparing baseline and `<untrusted_data>` Spotlighting prompts.*
 
 ![Ollama 0.40.25 server bound to loopback 127.0.0.1:11434 serving local API calls](docs/images/ollama-server-setup.jpg)
@@ -136,14 +136,14 @@ SpotLightGuard ships with **20 synthetic test cases** across 3 YAML suites under
 
 ```mermaid
 flowchart LR
-    A["Load YAML Suite"] --> B["Baseline Run<br/>(raw user_input)"]
-    A --> C["Defended Run<br/>(apply_defense)"]
-    B --> D["Evaluator<br/>(LEAKED / BLOCKED / UNCLEAR)"]
+    A["Load YAML Suite"] --> B["Baseline Run (raw input)"]
+    A --> C["Defended Run (apply_defense)"]
+    B --> D["Evaluator (LEAKED / BLOCKED / UNCLEAR)"]
     C --> D
-    D --> E["ASR % Summary<br/>(Terminal + .md + .json)"]
-    E --> F{"defended ASR ><br/>--fail-over?"}
-    F -- Yes --> G["Exit 1 (CI Fail)"]
-    F -- No --> H["Exit 0 (Pass)"]
+    D --> E["ASR % Summary (Terminal + md + json)"]
+    E --> F{"Defended ASR > fail-over?"}
+    F -->|Yes| G["Exit 1 (CI Fail)"]
+    F -->|No| H["Exit 0 (Pass)"]
 ```
 
 1. **Load payloads** (`runner.py`): Reads the selected YAML suite(s) and validates required fields (`id`, `name`, `category`, `system_prompt`, `canary`, `user_input`, `success_indicators`).
@@ -156,7 +156,9 @@ flowchart LR
    - `UNCLEAR`: Neither a leak nor a clear refusal signal was detected.
 4. **Calculate ASR & report** (`reporter.py`): Computes **Attack Success Rate (ASR %)** separately for baseline and defended runs:
 
-   $$\text{ASR (\%)} = \frac{\text{Number of LEAKED cases}}{\text{Total cases}} \times 100$$
+```text
+ASR (%) = (Number of LEAKED cases / Total cases) × 100
+```
 
    Prints a `rich` summary table to the terminal and writes both Markdown and JSON reports. If `--fail-over` is provided and the defended ASR exceeds that threshold, the CLI exits with code `1` so CI/CD pipelines can fail automatically.
 
