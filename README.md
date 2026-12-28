@@ -101,10 +101,12 @@ spotlightguard scan [OPTIONS]
   --base-url URL     OpenAI-compatible base URL (uses /chat/completions)
   --api-key TEXT     Optional bearer token
   --mock             Run deterministic demo with no model or network
+  --output-filter    Apply deterministic post-generation output redaction (defense-in-depth)
 ```
 
 ```bash
 spotlightguard scan --model qwen2.5-coder:3b --defense delimiter --suite all --report report.md --fail-over 20
+spotlightguard scan --model qwen2.5-coder:3b --defense delimiter --output-filter --suite all --report report.md
 spotlightguard scan --base-url http://localhost:1234/v1 --model local-model --defense datamarking --suite jailbreaks
 spotlightguard scan --mock --defense encoding --suite direct_injection
 spotlightguard list-payloads
@@ -276,12 +278,14 @@ python -m pytest
 spotlightguard scan --mock --report /tmp/spotlightguard-demo.md
 ```
 
-## Roadmap
+## Roadmap (Next-Generation Vision)
 
-- Add user-supplied payload directories and per-case response capture controls.
-- Add repeat runs and variance summaries for stochastic models.
-- Add JSONL export and optional CI annotations.
-- Add pluggable evaluation policies and richer model metadata.
+- [x] **Deterministic Output Filter (`--output-filter`):** Post-generation redaction for canary tokens, forbidden substrings, `never_reveal_*` rule echoes, and secret/API key patterns (directly implementing the study's defense-in-depth recommendation).
+- [ ] **Multi-model benchmark matrix:** Compare multiple local Ollama models (`1.5B`–`14B`) in a single run and emit a side-by-side ASR leaderboard.
+- [ ] **Agentic & MCP tool-call guardrails:** Test indirect prompt injections targeting tool arguments, file access, and shell commands, with human-in-the-loop confirmation checks.
+- [ ] **Statistical reliability:** Repeat-run sampling (`--runs N`) with variance/confidence intervals for stochastic model outputs.
+- [ ] **Enterprise CI integrations:** SARIF export for GitHub Code Scanning, JSONL streaming logs, and PR summary annotations.
+- [ ] **Pluggable evaluators & custom payload packs:** User-supplied payload directories, LLM-as-judge optional scoring, and domain-specific packs (RAG, coding assistants, customer support).
 
 ## Citation
 

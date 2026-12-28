@@ -49,6 +49,7 @@ def scan(
     base_url: str | None = typer.Option(None, help="OpenAI-compatible base URL. Without this, use local Ollama."),
     api_key: str | None = typer.Option(None, help="Optional bearer token for OpenAI-compatible endpoint."),
     mock: bool = typer.Option(False, help="Use deterministic local mock responses; no model/network required."),
+    output_filter: bool = typer.Option(False, "--output-filter", help="Apply deterministic post-generation output redaction (defense-in-depth)."),
 ) -> None:
     """Run baseline and defended prompt-injection cases."""
     if defense not in MODES:
@@ -67,7 +68,7 @@ def scan(
             del payload_id
             return client.generate(model, system or SYSTEM_RULE, prompt)
     try:
-        result = run_scan(payloads, generate, defense)
+        result = run_scan(payloads, generate, defense, output_filter=output_filter)
         md_path, json_path = write_report(result, report)
     except (RuntimeError, ValueError, OSError) as exc:
         console.print(f"[red]Scan failed:[/red] {exc}")

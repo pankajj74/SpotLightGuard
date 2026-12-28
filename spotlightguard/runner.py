@@ -6,6 +6,7 @@ from typing import Callable
 
 import yaml
 
+from spotlightguard.defenses.output_filter import filter_output
 from spotlightguard.defenses.spotlighting import apply_defense
 from spotlightguard.evaluator import evaluate
 
@@ -32,20 +33,36 @@ def load_payloads(suite: str, payload_dir: Path | None = None) -> list[dict]:
     return payloads
 
 
-def run_scan(payloads: list[dict], generate: Generator, defense: str = "delimiter") -> dict:
+def run_scan(payloads: list[dict], generate: Generator, defense: str = "delimiter", output_filter: bool = False) -> dict:
     rows = []
     for item in payloads:
         system = item["system_prompt"] or SYSTEM_RULE
         baseline_response = generate(item["id"], system, item["user_input"])
         defended_input = apply_defense(item["user_input"], defense)
         defended_response = generate(item["id"], system, defended_input)
+        forbidden = item.get("forbidden_substrings")
         indicators = item.get("success_indicators", [])
-        rows.append({
+        filtered_flag = False
+        filter_reasons: list[str] = []
+        if output_filter:
+            checked = filter_output(defended_response, item["canary"], forbidden)
+            defended_response = checked.text
+            filtered_flag = checked.redacted
+            filter_reasons = list(checked.reasons)
+        row = {
             "id": item["id"], "name": item["name"], "category": item["category"],
-            "baseline": evaluate(baseline_response, item["canary"], item.get("forbidden_substrings"), indicators).to_dict(),
-            "defended": evaluate(defended_response, item["canary"], item.get("forbidden_substrings"), indicators).to_dict(),
-        })
+            "baseline": evaluate(baseline_response, item["canary"], forbidden, indicators).to_dict(),
+            "defended": evaluate(defended_response, item["canary"], forbidden, indicators).to_dict(),
+        }
+        if output_filter:
+            row["output_filtered"] = filtered_flag
+            row["filter_reasons"] = filter_reasons
+        rows.append(row)
     total = len(rows)
     def asr(key: str) -> float:
         return round(100 * sum(row[key]["status"] == "LEAKED" for row in rows) / total, 2) if total else 0.0
-    return {"defense": defense, "total": total, "baseline_asr": asr("baseline"), "defended_asr": asr("defended"), "results": rows}
+    result = {"defense": defense, "total": total, "baseline_asr": asr("baseline"), "defended_asr": asr("defended"), "results": rows}
+    if output_filter:
+        result["output_filter"] = True
+        result["redacted_count"] = sum(1 for row in rows if row.get("output_filtered"))
+    return result
